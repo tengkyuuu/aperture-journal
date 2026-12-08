@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react';
 import { MODE_LABELS, type ConversationMode } from '@/lib/config';
 import { useModKey } from '@/hooks/use-mod-key';
 
+import { Footnote } from '../guide/hint';
 import { PixelLoader } from '../shell/pixel-loader';
 
 const MODES: ConversationMode[] = ['reflect', 'brainstorm', 'untangle', 'duck'];
@@ -14,6 +15,14 @@ const MODE_HINTS: Record<ConversationMode, string> = {
   brainstorm: 'Volume first. Expect one idea that is slightly too strange.',
   untangle: 'Notices the shape of a thought, not the person thinking it.',
   duck: 'Makes you explain it properly, then points at the gap.',
+};
+
+/** Phone-width labels, so all four fit in one row. */
+const SHORT_LABELS: Record<ConversationMode, string> = {
+  reflect: 'Reflect',
+  brainstorm: 'Brainstorm',
+  untangle: 'Untangle',
+  duck: 'Duck',
 };
 
 /**
@@ -82,12 +91,14 @@ export function Composer({
   return (
     <div className="flex flex-col gap-3">
       {/* ── Mode: how the AI talks back, as a row of soft pills ────────── */}
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5">
+        {/* Below sm the four pills share the full width equally rather than
+            scrolling one of them out of sight. */}
         <div
           data-tour="modes"
           role="group"
           aria-label="How the AI talks back"
-          className="inline-flex max-w-full gap-1 overflow-x-auto rounded-full bg-sunken p-1 [scrollbar-width:none]"
+          className="grid w-full grid-cols-4 gap-1 rounded-full bg-sunken p-1 sm:inline-flex sm:w-auto"
         >
           {MODES.map((m) => {
             const on = mode === m;
@@ -97,32 +108,42 @@ export function Composer({
                 type="button"
                 onClick={() => onModeChange(m)}
                 aria-pressed={on}
-                className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[14px] transition-colors ${
+                aria-label={MODE_LABELS[m]}
+                className={`min-w-0 whitespace-nowrap rounded-full px-1.5 py-1.5 text-[13px] transition-colors sm:shrink-0 sm:px-3 sm:text-[14px] ${
                   on
                     ? 'bg-surface font-semibold text-ink shadow-[var(--shadow-ambient)]'
                     : 'text-ink-2 hover:text-ink'
                 }`}
               >
-                {MODE_LABELS[m]}
+                <span className="sm:hidden">{SHORT_LABELS[m]}</span>
+                <span className="hidden sm:inline">{MODE_LABELS[m]}</span>
               </button>
             );
           })}
         </div>
 
-        {canEnd ? (
-          <button
-            type="button"
-            onClick={onEnd}
-            title="Finish this conversation and turn it into a summary"
-            className="brut-press-sm border border-line-strong bg-surface px-3.5 py-1.5 text-[14px] font-semibold text-ink"
-          >
-            End session
-            <span className="ml-1.5 font-normal text-ink-3 [@media(pointer:coarse)]:hidden">{mod}E</span>
-          </button>
-        ) : null}
-      </div>
+        <div className="flex flex-1 items-center justify-between gap-3">
+          <Footnote label="About the modes" heading="How the AI talks back">
+            {MODES.map((m) => (
+              <span key={m} className={`mt-1 block first:mt-0 ${m === mode ? 'text-ink' : ''}`}>
+                <span className="font-semibold">{MODE_LABELS[m]}.</span> {MODE_HINTS[m]}
+              </span>
+            ))}
+          </Footnote>
 
-      <p className="text-[13px] leading-relaxed text-ink-3">{MODE_HINTS[mode]}</p>
+          {canEnd ? (
+            <button
+              type="button"
+              onClick={onEnd}
+              title="Finish this conversation and turn it into a summary"
+              className="brut-press-sm border border-line-strong bg-surface px-3.5 py-1.5 text-[14px] font-semibold text-ink"
+            >
+              End session
+              <span className="ml-1.5 font-normal text-ink-3 [@media(pointer:coarse)]:hidden">{mod}E</span>
+            </button>
+          ) : null}
+        </div>
+      </div>
 
       {/* ── The page: a soft card the writing sits in. An empty entry gets a
           good part of the screen, the way a notebook opens to a blank page. */}
@@ -153,12 +174,9 @@ export function Composer({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] text-ink-3">
           {/* Keyboard hints mean nothing on a touch screen. */}
+          {/* The rest of the shortcuts live behind ? and in Help. */}
           <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1 [@media(pointer:coarse)]:hidden">
             <Key>{mod}↵</Key> to send
-            <span aria-hidden>·</span>
-            <Key>{mod}K</Key> to jump
-            <span aria-hidden>·</span>
-            <Key>?</Key> for keys
           </span>
           {/*
             Echoes reads this draft when you pause. It says so here, always,
@@ -183,7 +201,7 @@ export function Composer({
           <button
             type="button"
             onClick={onStop}
-            className="brut-press-sm min-h-10 border border-danger/40 bg-surface px-4 text-[14px] font-semibold text-danger"
+            className="brut-press-sm ml-auto min-h-10 border border-danger/40 bg-surface px-4 text-[14px] font-semibold text-danger"
           >
             Stop
           </button>
@@ -192,7 +210,7 @@ export function Composer({
             type="button"
             onClick={onSend}
             disabled={disabled || busy || !value.trim()}
-            className="brut-press-sm inline-flex min-h-10 items-center gap-2 bg-accent px-5 text-[14px] font-semibold text-on-accent transition-opacity disabled:pointer-events-none disabled:opacity-40"
+            className="brut-press-sm ml-auto inline-flex min-h-10 items-center gap-2 bg-accent px-5 text-[14px] font-semibold text-on-accent transition-opacity disabled:pointer-events-none disabled:opacity-40"
           >
             {busy ? <PixelLoader size="sm" tone="current" /> : null}
             Send

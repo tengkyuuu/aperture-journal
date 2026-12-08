@@ -77,7 +77,7 @@ export function WeatherRibbon({ sessions }: { sessions: SessionSummary[] }) {
       </div>
 
       {/* The words. Always present, not a hover-only affordance. */}
-      <div className="flex min-h-[2.5rem] flex-wrap items-baseline gap-x-3 gap-y-1">
+      <div className="flex min-h-6 flex-wrap items-baseline gap-x-3 gap-y-1">
         {active ? (
           <>
             <Link
@@ -98,8 +98,7 @@ export function WeatherRibbon({ sessions }: { sessions: SessionSummary[] }) {
           </>
         ) : (
           <p className="text-[13px] text-ink-3">
-            {n} {n === 1 ? 'entry' : 'entries'}, oldest on the left. Hover over a band to read
-            it. Colour is how it felt; height is how charged it was.
+            {n} {n === 1 ? 'entry' : 'entries'}, oldest on the left.
           </p>
         )}
       </div>

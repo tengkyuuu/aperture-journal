@@ -8,6 +8,7 @@ import type { AiCall, SecurityEvent } from '@/lib/shared/types';
 import { apiPost } from '@/lib/client/api';
 import { failureFrom, failureFromThrown, type Failure } from '@/lib/client/errors';
 import { Notice } from '@/components/feedback/notice';
+import { Footnote } from '@/components/guide/hint';
 
 /**
  * The Security page.
@@ -177,7 +178,13 @@ export function SecurityPanel({
 
       {/* ── Security events ────────────────────────────────────────────── */}
       <section>
-        <p className="label mb-3">Warnings</p>
+        <div className="mb-3 flex items-center gap-2">
+          <p className="label">Warnings</p>
+          <Footnote label="How warnings are found" heading="How this works">
+            This check looks for suspicious patterns. It catches accidental cases, not a determined
+            attacker: nobody can fully prevent that yet, and saying otherwise would be dishonest.
+          </Footnote>
+        </div>
         {events.length === 0 ? (
           <p className="text-[13px] text-ink-3">
             Nothing flagged. If something you write or paste looks like an attempt to trick the AI, or you reach the daily limit, it shows up here.
@@ -207,10 +214,6 @@ export function SecurityPanel({
             ))}
           </ul>
         )}
-        <p className="mt-2.5 text-[13px] leading-relaxed text-ink-3">
-          This check looks for suspicious patterns. It catches accidental cases, not a determined
-          attacker: nobody can fully prevent that yet, and saying otherwise would be dishonest.
-        </p>
       </section>
 
       {/* ── Data rights ────────────────────────────────────────────────── */}

@@ -84,7 +84,11 @@ export function Timeline({
           Nothing here yet. When you finish your first conversation, it shows up here.
         </p>
       ) : (
-        <nav aria-label="Your entries" className="min-h-0 flex-1 overflow-y-auto px-3 pb-4">
+        // The fade says the list goes on; a hard cut mid-row read as clipped.
+        <nav
+          aria-label="Your entries"
+          className="min-h-0 flex-1 overflow-y-auto px-3 pb-6 [mask-image:linear-gradient(to_bottom,black_calc(100%-40px),transparent)]"
+        >
           {groups.map((group) => (
             <section key={group.label} id={groupAnchor(group.label)} aria-label={group.label}>
               <h3 className="sticky top-0 z-[1] bg-canvas px-3 pb-1 pt-3 text-[12px] font-medium text-ink-3">

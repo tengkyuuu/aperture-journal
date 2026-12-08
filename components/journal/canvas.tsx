@@ -13,6 +13,7 @@ import type { Insights, StoredMessage } from '@/lib/shared/types';
 import { useVault } from '@/components/vault/vault-provider';
 import { VaultGate } from '@/components/vault/vault-gate';
 import { IconVault } from '@/components/shell/icons';
+import { Footnote } from '@/components/guide/hint';
 
 import { Composer } from './composer';
 import { EchoCards, useEchoes } from './echoes';
@@ -451,7 +452,7 @@ export function Canvas({
       {showComposer ? <EchoCards echoes={echoes} onDismiss={dismissEcho} /> : null}
 
       {canSeal ? (
-        <div className="flex flex-wrap items-center gap-3 border-t border-line pt-5">
+        <div className="flex items-center gap-3 border-t border-line pt-5">
           <button
             type="button"
             onClick={requestSeal}
@@ -460,10 +461,10 @@ export function Canvas({
             <IconVault className="size-3.5" />
             Seal this entry
           </button>
-          <p className="text-[13px] leading-relaxed text-ink-3">
-            Encrypted in this browser. Neither we nor the AI can read it afterwards — which
-            also means no summary, no search, and no mood tracking for it.
-          </p>
+          <Footnote label="What sealing does" heading="Sealing">
+            Encrypted in this browser. Neither we nor the AI can read it afterwards — which also
+            means no summary, no search, and no mood tracking for it.
+          </Footnote>
         </div>
       ) : truncated && !sealed && sealState === 'idle' ? (
         <div className="flex flex-col gap-2 border-t border-line pt-5">
@@ -513,7 +514,8 @@ export function Canvas({
         }}
       />
 
-      <div ref={bottom} />
+      {/* A scroll target, not content: cancel the column gap it would add. */}
+      <div ref={bottom} className="-mt-8" aria-hidden />
     </div>
   );
 }

@@ -62,6 +62,7 @@ export default async function TodayPage() {
         first={new Date().toLocaleDateString(undefined, { weekday: 'long' })}
         last={new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
         page="Today"
+        openLede={isNew}
         title={isNew ? 'A private place to think.' : firstName ? `Hello, ${firstName}.` : 'Welcome back.'}
       >
         {isNew ? (

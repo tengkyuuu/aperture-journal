@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { Markdown } from './markdown';
 
 /**
  * Messages as typographic blocks, not chat bubbles.
@@ -10,22 +10,6 @@ import { useMemo } from 'react';
  * to make it look like a messaging app. No avatars, no name labels, no
  * timestamps in the flow.
  */
-
-function RevealText({ text }: { text: string }) {
-  // Split on whitespace but keep it, so line breaks and spacing survive.
-  // Each token animates once on mount; because we only ever append, existing
-  // tokens keep their identity and stay put while new ones fade up.
-  const parts = useMemo(() => text.split(/(\s+)/), [text]);
-  return (
-    <>
-      {parts.map((part, i) => (
-        <span key={i} className="animate-reveal-word">
-          {part}
-        </span>
-      ))}
-    </>
-  );
-}
 
 export function MessageBlock({
   role,
@@ -45,7 +29,8 @@ export function MessageBlock({
         {sealed ? (
           <span
             aria-hidden
-            className="absolute -left-5 top-[0.85em] size-2.5 border border-line bg-sealed rounded-control"
+            // Centred on the first line: (30.6px line − 10px mark) / 2.
+            className="absolute -left-5 top-[10px] size-2.5 border border-line bg-sealed rounded-control"
             title="Sealed — decrypted locally"
           />
         ) : null}
@@ -56,7 +41,7 @@ export function MessageBlock({
 
   return (
     <article
-      className="relative pl-5"
+      className="relative pl-9"
       // Announced only WHILE streaming. A permanently live region over a
       // forty-turn transcript would re-announce the whole history on every
       // render; without one at all, the model's reply — the thing the person
@@ -64,13 +49,16 @@ export function MessageBlock({
       aria-live={streaming ? 'polite' : undefined}
       aria-busy={streaming || undefined}
     >
-      {/* The AI's turn is marked the way a reference book marks a gloss: an
-          italic letter hung in the margin, not a coloured side stripe. */}
-      <span aria-hidden className="absolute left-0 top-1 grid size-6 place-items-center rounded-full bg-accent-wash text-[11px] font-semibold text-accent">
+      {/* The AI's turn is marked the way a reference book marks a gloss: a
+          mark hung in the margin, not a coloured side stripe. It hangs in a
+          gutter wider than itself — it used to be 24px wide in a 20px gutter
+          and sat on the first letter of every reply — and is centred on the
+          first line (30.6px at 18px/1.7). */}
+      <span aria-hidden className="absolute left-0 top-[3px] grid size-6 place-items-center rounded-full bg-accent-wash text-[11px] font-semibold text-accent">
         AI
       </span>
-      <div className="prose-journal whitespace-pre-wrap text-ink-2">
-        {streaming ? <RevealText text={content} /> : content}
+      <div className="prose-journal text-ink-2">
+        <Markdown text={content} reveal={streaming} />
         {streaming ? (
           <span aria-hidden className="animate-caret ml-0.5 inline-block text-accent">
             ▌

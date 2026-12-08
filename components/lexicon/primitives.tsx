@@ -1,28 +1,47 @@
 import type { ReactNode } from 'react';
 
-import { Hint } from '@/components/guide/hint';
-import type { Term } from '@/components/guide/glossary';
+import { Footnote, Hint } from '@/components/guide/hint';
+import { GLOSSARY, type Term } from '@/components/guide/glossary';
 
-/** The page title (serif) and its one-sentence lede. first/last/page are accepted for old callers and ignored. */
+/**
+ * The page title (serif). Its lede — what the page is for — waits behind an
+ * "i" beside the title rather than standing under it, so the page opens on
+ * its content. first/last/page are accepted for old callers and ignored.
+ */
 export function PageHead({
   first,
   last,
   page,
   title,
   children,
+  openLede = false,
 }: {
   first: string;
   last: string;
   page: string;
   title: ReactNode;
   children?: ReactNode;
+  /** Set the lede in the open, for someone who has never seen the app. */
+  openLede?: boolean;
 }) {
+  if (openLede && children) {
+    return (
+      <header className="mb-8">
+        <h1 className="text-balance text-[32px] leading-tight text-ink sm:text-[36px]">{title}</h1>
+        <div className="mt-2 max-w-[62ch] text-[16px] leading-relaxed text-ink-2">{children}</div>
+      </header>
+    );
+  }
   return (
-    <header className="mb-8">
+    <header className="mb-8 flex items-center gap-3">
       <h1 className="text-balance text-[32px] leading-tight text-ink sm:text-[36px]">
         {title}
       </h1>
-      {children ? <div className="mt-2 max-w-[62ch] text-[16px] leading-relaxed text-ink-2">{children}</div> : null}
+      {children ? (
+        <Footnote label={`About ${page}`} heading={page}>
+          {children}
+        </Footnote>
+      ) : null}
     </header>
   );
 }
@@ -75,7 +94,20 @@ export function Plate({
       <div className="relative mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <div className="flex items-center gap-2">
           <h2 className="text-[16px] font-semibold leading-snug">{title}</h2>
-          {term ? <Hint term={term} /> : null}
+          {/* One symbol per plate: the word's meaning and how to read the
+              figure live in the same note rather than under the figure. */}
+          {caption ? (
+            <Footnote
+              label={`How to read ${typeof title === 'string' ? title : 'this'}`}
+              heading={term ? GLOSSARY[term].word : title}
+              symbol={term ? '?' : 'i'}
+            >
+              {term ? <span className="mb-2 block">{GLOSSARY[term].plain}</span> : null}
+              {caption}
+            </Footnote>
+          ) : term ? (
+            <Hint term={term} />
+          ) : null}
         </div>
         <div className="flex items-baseline gap-3">
           {aside}
@@ -83,15 +115,6 @@ export function Plate({
         </div>
       </div>
       <div className="relative">{children}</div>
-      {caption ? (
-        <figcaption
-          className={`relative mt-4 text-[13px] leading-relaxed ${
-            tone === 'chrome' ? 'text-[#1b1a16]' : 'text-ink-3'
-          }`}
-        >
-          {caption}
-        </figcaption>
-      ) : null}
     </figure>
   );
 }

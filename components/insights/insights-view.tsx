@@ -42,6 +42,7 @@ export function InsightsView({ sessions }: { sessions: SessionSummary[] }) {
         number="I"
         title="Emotional weather"
         term="weather"
+        caption="Each band is one finished entry, oldest on the left. Colour is how it felt; height is how charged it was. Hover over or tap a band to read it."
         aside={
           averages ? (
             <span className="text-[13px] text-ink-3">

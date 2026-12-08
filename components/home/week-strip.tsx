@@ -69,17 +69,19 @@ export function WeekStrip({
       <Plate
         number="I"
         title="Last two weeks"
+        aside={
+          <Link
+            href="/insights"
+            className="text-[13px] text-ink underline decoration-1 underline-offset-[3px] hover:decoration-2"
+          >
+            Open Insights
+          </Link>
+        }
         caption={
           <>
             {count} {count === 1 ? 'entry' : 'entries'} in fourteen days, {moodWords(mood)}. Each
             block is an entry: colour is how it felt, height is how charged it was; a tick is a day
-            without one.{' '}
-            <Link
-              href="/insights"
-              className="not-italic text-ink underline decoration-1 underline-offset-[3px] hover:decoration-2"
-            >
-              Open Insights
-            </Link>
+            without one.
           </>
         }
       >
