@@ -210,8 +210,11 @@ export async function POST(req: Request) {
       async pull(controller) {
         const { value, done } = await stream.next();
         if (done) {
-          controller.close();
+          // Persist before closing. The client re-reads the session the moment
+          // the stream ends; closing first let that read race the write, and a
+          // reply missing from it could not be sealed.
           await finish('complete');
+          controller.close();
           return;
         }
 

@@ -37,6 +37,17 @@ const SEAL_ANIM_MS = 1_100;
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/**
+ * Ids this component invents for a turn before the server has stored it.
+ * Firestore auto-ids are 20 alphanumerics and never contain a hyphen, so the
+ * two can never be confused.
+ */
+const PROVISIONAL_ID = /^[um]-\d+$/;
+
+function toTurn(m: StoredMessage): Turn {
+  return { id: m.id, role: m.role, content: m.content ?? '', cipher: m.cipher, sealed: m.sealed };
+}
+
 export function Canvas({
   sessionId: initialSessionId,
   initialMessages = [],
@@ -63,15 +74,7 @@ export function Canvas({
   const router = useRouter();
   const vault = useVault();
 
-  const [turns, setTurns] = useState<Turn[]>(() =>
-    initialMessages.map((m) => ({
-      id: m.id,
-      role: m.role,
-      content: m.content ?? '',
-      cipher: m.cipher,
-      sealed: m.sealed,
-    })),
-  );
+  const [turns, setTurns] = useState<Turn[]>(() => initialMessages.map(toTurn));
   const [input, setInput] = useState('');
   const [mode, setMode] = useState<ConversationMode>(initialMode);
   const [streaming, setStreaming] = useState(false);
@@ -103,6 +106,23 @@ export function Canvas({
   }, [turns.length, ritual]);
 
   useEffect(() => () => abort.current?.abort(), []);
+
+  // ── Adopting what the server stored ─────────────────────────────────────
+  // A turn written on this page carries a provisional id until the server's
+  // copy comes back. useState only reads initialMessages once, so router.refresh
+  // used to deliver the real ids and have them ignored: sealing then sent ids
+  // the server had never issued, and every seal after a second turn failed.
+  // Take the server's list whenever it changes, but never mid-stream, and not
+  // on a sealed session, whose turns hold plaintext decrypted in this browser.
+  const serverIds = initialMessages.map((m) => m.id).join(',');
+  const adoptedIds = useRef(serverIds);
+  useEffect(() => {
+    if (streaming || sealed || serverIds === adoptedIds.current) return;
+    adoptedIds.current = serverIds;
+    setTurns(initialMessages.map(toTurn));
+    // initialMessages is read only when its ids change; that is the point.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [serverIds, streaming, sealed]);
 
   // ── Reading a sealed session ────────────────────────────────────────────
   // Decryption happens here, in the browser, with a key the server has never
@@ -219,7 +239,11 @@ export function Canvas({
     } catch (err) {
       // The user pressed stop, or walked away. Not an error, and not something
       // to put the writing back for — the server kept the partial reply.
-      if (failureFromThrown(err).kind === 'aborted') return;
+      // Still re-read, so the turns on screen pick up their stored ids.
+      if (failureFromThrown(err).kind === 'aborted') {
+        router.refresh();
+        return;
+      }
 
       if (phase === 'request') {
         // Nothing reached the server. Give the writing back.
@@ -349,6 +373,8 @@ export function Canvas({
     hasContent &&
     !sealed &&
     !truncated &&
+    // Not until every turn has its stored id; the server rejects any other.
+    !turns.some((t) => PROVISIONAL_ID.test(t.id)) &&
     sealState === 'idle' &&
     !streaming;
 
